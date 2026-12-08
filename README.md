@@ -1,5 +1,7 @@
 # Protease resistance, effective exposure, and the aged proteome
 
+[![DOI](https://zenodo.org/badge/github/1487928464.svg)](https://doi.org/10.5281/zenodo.24964468)
+
 Code and results for the preprint *An interior optimum that ageing cannot move:
 cyclization and clearance, not backbone armour, govern anti-aging peptide
 exposure in aged tissue* (Mathews, 2026).

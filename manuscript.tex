@@ -1,0 +1,312 @@
+\input{preamble}
+\begin{document}
+
+\paperhead{An interior optimum that ageing cannot move: cyclization and clearance, not backbone armour, govern anti-aging peptide exposure in aged tissue}{%
+Therapeutic peptides are cleared by proteases within minutes, and the backbone modifications that resist proteases also weaken target binding, a tradeoff that sharpens with age because senescent tissue carries a higher protease burden. We built a site-level model of a peptide whose scissile bonds are protected one at a time, trading degradation rate against affinity, and computed sustained target engagement across protease burdens that rise with age and differ between tissues, over an ensemble of 4,000 peptide scaffolds calibrated to published half-life and affinity data. Target engagement was a non-monotone function of armouring, rising from 0.46 to a peak of 1.36 occupancy-hours per dose at 15 of 20 bonds protected and then collapsing to zero as affinity fell below the dose, bounding an interior optimum between degradation and loss of binding. The existence of this optimum follows analytically from the model's two opposing monotone terms; its near-invariance with age does not, and is the result we report as a finding. Raising protease burden from a young to an old proteome lowered peak achievable engagement by 60\% (1.74 to 0.69 hours per dose) and cut the fraction of scaffolds reaching a therapeutic threshold from 92\% to 26\%, but moved the optimal resistance level only from 16 to 18 bonds; using the young-optimal design in aged tissue cost under 1\% of achievable engagement. The ceiling drop is bounded analytically above by $1 - P_{\mathrm{young}}/P_{\mathrm{old}}$, whereas the existence of an interior optimum required a steep affinity cost, and heavy overlap between cleavage sites and binding residues drove the optimum to zero modifications. Under one systemic design, the senescent high-protease tissue was always worst served, by 1.8-fold at age 30 and 2.0-fold at age 85; the disparity is set by tissue identity and does not widen appreciably with age. We then tested two further levers. Lowering systemic clearance with a potency-sparing carrier, raising the ceiling half-life from 3.5 hours toward a week, lifted aged-tissue engagement from 0.69 to 0.96 hours per dose but saturated at a protease-limited wall. Head-to-tail cyclization, which abolishes exopeptidase cleavage at no affinity cost and rigidifies the backbone, beat the best linear design in 65\% of scaffolds, a figure set by the assumed distribution of cyclization's affinity effect rather than calibrated to measured cyclic-peptide series, and, combined with a clearance-reducing carrier, more than restored youthful engagement at every age (3.6 versus 0.69 hours per dose at age 85). Protease-resistance engineering is bounded by an interior optimum that ageing barely moves while lowering its ceiling, so the effective levers in aged tissue are cutting the protease term itself, through cyclization or protease-selective delivery, and lowering clearance, rather than further backbone armour.}
+
+\section{Introduction}
+
+Peptides are attractive anti-aging drugs because they can hit targets that small molecules miss with high specificity, but most are destroyed by proteases within minutes, and the standard fix for that degradation quietly costs the thing that made the peptide useful. Native therapeutic peptides have plasma half-lives of only a few minutes: GLP-1 lasts 1 to 2 minutes before DPP-4 cleaves it, and bradykinin lasts about 4 minutes in blood (Tan et al., 2018). Protease-resistance engineering, substituting D-amino acids, N-methylating the backbone, or cyclizing, can extend this to tens of minutes or hours (Octreotide, a D-amino-acid somatostatin analogue, lasts 1.5 to 2 hours). But the same backbone changes that hide a bond from a protease also reshape the surface the target reads. He et al. (2025) modified bradykinin at a single cleavage hotspot by four routes and measured both sides of the tradeoff. Native bradykinin survives 3.9 minutes in whole blood and binds its B2 receptor at IC\textsubscript{50} 6.4\,nM. The two most stable analogues last 51.4 and 46.3 minutes, a 12- to 13-fold gain, but bind 63-fold more weakly and immeasurably weakly respectively; an $\alpha$-methyl analogue reaches 30.2 minutes at an 11.6-fold affinity cost. One route escaped the tradeoff: an azapeptide analogue reached 28.6 minutes, a 7-fold stability gain, while slightly improving affinity (IC\textsubscript{50} 4.3\,nM). That exception matters for this paper, because it is the empirical counterpart of the claim tested in H6 below: a backbone change that rigidifies without reshaping the binding surface can move stability and affinity together, where ordinary armour cannot.
+
+This tension matters more in old tissue than young, because ageing raises the protease burden the peptide must survive. Senescent cells secrete a proteolytic program as part of the senescence-associated secretory phenotype (SASP), including matrix metalloproteinases and cathepsins (Özcan et al., 2016), and this burden accumulates in tissues with age. A peptide tuned for a young proteome may therefore be cleared too fast in an old one, while a peptide armoured for the old proteome may bind its target too weakly to work anywhere.
+
+The engineering decision is usually framed as ``maximise stability while retaining activity,'' but what a drug needs is neither maximal stability nor maximal affinity: it is enough target engagement, for long enough, in the right tissue. That quantity, effective exposure, depends on degradation rate and binding affinity together, and both move in opposite directions as a peptide is armoured. Where the balance falls, and how it moves as the protease environment ages, has not been modelled.
+
+This paper builds a site-level model of a peptide whose scissile bonds can be protected one at a time, trading degradation rate against binding affinity, and computes effective target exposure across protease burdens that rise with age and differ between tissues. It tests six hypotheses, four on backbone armour and two on further levers, adjusting half-life through reduced clearance and cyclizing the backbone. H1, and the bounds that H2 and H3 assert, are consequences of the model's structure: they are derived in closed form in Section 2.6 and then quantified numerically. H4 to H6 are predictions that could have come out otherwise:
+
+\begin{enumerate}
+\item \textbf{H1.} Effective exposure is a non-monotone (inverted-U) function of how heavily the peptide is armoured, with a unique interior optimum set by the first-order condition of Section 2.6: too little protection and it is degraded before acting, too much and it cannot bind.
+\item \textbf{H2.} Rising protease burden with age lowers the peak achievable exposure, independent of design.
+\item \textbf{H3.} The optimal resistance level is only weakly age-dependent, so re-tuning the peptide for an older proteome recovers little of the lost exposure.
+\item \textbf{H4.} A single systemic design cannot serve tissues with different protease burdens, and the tissue with the highest burden is the worst served at every age.
+\item \textbf{H5.} Lowering systemic clearance (a longer ceiling half-life) raises achievable exposure where backbone armour is spent, but saturates where protease degradation dominates.
+\item \textbf{H6.} Head-to-tail cyclization, by removing exopeptidase cleavage at little affinity cost and preorganising the backbone, can raise stability and affinity together, unlike backbone armour.
+\end{enumerate}
+
+Each result is checked for whether it comes from the model's structure or from the numbers chosen, and the boundary conditions, how the affinity cost of the chemistry and the overlap between cleavage sites and the binding interface change the picture, are mapped.
+
+\section{Methods}
+
+The model represents a peptide as a set of scissile bonds that can be protected one at a time, computes its degradation rate and binding affinity as a function of how many are protected, and turns those into effective target exposure under a given protease burden. It is analytic and fast; code is in Python (NumPy), archived with its random seed and environment specification in a public repository under a citable DOI. An ensemble of 4,000 random peptide scaffolds was used so results are distributions, not single cases.
+
+\subsection{The peptide and rational resistance design}
+
+Each scaffold has $L = 20$ scissile bonds. Bond $i$ has an intrinsic cleavage susceptibility $s_i$ (log-normal) and a binding importance $b_i$ (exponential tail, so a few pharmacophore residues dominate binding). Susceptibilities are scaled so an unmodified peptide has the native degradation rate. A design is indexed by $m$, the number of bonds protected. Rational design protects the $m$ most-cleavable bonds first (greedy for stability), which sets:
+
+\begin{equation*}
+\begin{split}
+k_{\mathrm{deg}}(m) &= P \!\!\sum_{i\,\notin\,\mathrm{top}\text{-}m}\!\! s_i,\\[2pt]
+K_d(m) &= K_{d0}\,\exp\!\Big(\pi \!\!\sum_{i\,\in\,\mathrm{top}\text{-}m}\!\! b_i\Big)
+\end{split}
+\end{equation*}
+
+Here $P$ is the protease burden of the tissue (Section 2.3) and $\pi$ scales the affinity penalty so that protecting every bond raises $K_d$ by a chosen fold. Because the fastest-cleaving bonds are protected first, stability shows diminishing returns, while the affinity cost accrues roughly in proportion to how much of the peptide has been modified.
+
+\subsection{Pharmacokinetics and effective exposure}
+
+After a dose, peptide concentration in a tissue falls first-order, from degradation plus an age-independent systemic loss $k_{\mathrm{sys}}$ (renal clearance and distribution), which sets a ceiling half-life no amount of armour can beat. Target occupancy is a standard binding isotherm. Both readouts have closed forms:
+
+\begin{equation*}
+\begin{split}
+C(t) &= C_0 e^{-kt},\quad k = k_{\mathrm{deg}}(m) + k_{\mathrm{sys}};\\[2pt]
+\theta(t) &= \frac{C}{C + K_d};\\[2pt]
+\mathrm{EE} &= \int_0^{\infty}\!\! \theta\,dt = \frac{1}{k}\ln\!\Big(1 + \frac{C_0}{K_d}\Big)
+\end{split}
+\end{equation*}
+
+The primary readout is the time per dose that target occupancy stays above 0.5 (sustained target engagement), $\tau = (1/k) \ln(C_0/K_d)$ when $C_0 > K_d$ and zero otherwise. This captures both failure modes: a fast-degrading peptide (large $k$) engages the target only briefly, and a weak-binding peptide ($K_d \geq C_0$) never crosses the threshold at all. Effective exposure EE (occupancy-hours) is reported alongside.
+
+\subsection{Calibration, age, and tissue}
+
+The constants were set to published anchors: native half-life 3.9 minutes (bradykinin; He et al., 2025), a systemic ceiling half-life of 3.5 hours when degradation is fully suppressed, a native $K_d$ of 6\,nM, a dose 100-fold over native $K_d$, and a 100-fold affinity loss at full modification. These reproduce the observed native-to-armoured half-life range and the measured affinity cost of heavy backbone modification, which spans 11.6-fold for a mild modification to 63-fold and beyond for the most stable analogues (He et al., 2025); the 100-fold figure is the upper end of that range, and Section 3.5 varies it.
+
+Protease burden rises with age from the SASP: $P = 1 + 0.05\,(\mathrm{age} - 30)$, so burden is 1 at age 30 and about 3.75 at 85. For tissue comparisons (E4), three compartments carry different burdens, an immune-privileged low-protease tissue, a typical (muscle-like) tissue, and a senescence- or inflammation-loaded high-protease tissue, each scaling up with age.
+
+\subsection{Adjusting half-life by lowering clearance}
+
+A carrier --- lipidation, an albumin-binding tag, or PEGylation --- slows renal clearance and distribution, which in the model divides the systemic loss by a half-life-extension factor $H \geq 1$: $k_{\mathrm{sys}} = k_{\mathrm{sys},0} / H$. This raises the ceiling half-life $(\ln 2)/k_{\mathrm{sys}}$ from 3.5 hours ($H = 1$) toward a week ($H = 50$, the range of the albumin-binding GLP-1 analogue semaglutide). Unlike backbone armour, lowering clearance does not touch affinity; the main analysis treats the carrier as potency-sparing, and a bulky-carrier steric affinity penalty is tested separately.
+
+\subsection{Cyclization}
+
+Head-to-tail (backbone) cyclization removes the free N- and C-termini and so abolishes exopeptidase attack, which accounts for a fraction $f_{\mathrm{exo}}$ of native degradation (drawn per scaffold around 0.45): $k_{\mathrm{deg}}^{\mathrm{cyc}}(m) = (1 - f_{\mathrm{exo}}) \cdot k_{\mathrm{deg}}(m)$, at no affinity cost. Cyclization also rigidifies the backbone and so preorganises its conformation. Whether that conformation is the binding-competent one is a gamble set by a preorganisation quality $q \in [0, 1]$: affinity is multiplied by $A = e^g$ with $g \sim \mathrm{Normal}((2q - 1) \cdot 1.4,\ 1.3)$, so a well-placed ring ($q \rightarrow 1$) tends to strengthen binding and a poorly placed one to weaken it, with wide scaffold-to-scaffold spread. Internal bonds can still be armoured on a cyclic scaffold.
+
+\subsection{Analytic structure of the optimum}
+
+Because sustained engagement has a closed form, the design problem can be solved rather than searched. Writing $S(m) = \sum s_i$ over unprotected bonds and $B(m) = \sum b_i$ over protected ones, and treating $m$ as continuous:
+
+\begin{equation*}
+\begin{split}
+\tau(m) &= \frac{\ln\!\big(C_0/K_{d0}\big) - \pi B(m)}{P\,S(m) + k_{\mathrm{sys}}},\\[4pt]
+\frac{d\tau}{dm} &= \frac{P\,s_{(m)}\,\tau(m) - \pi\,b_{(m)}}{P\,S(m)+k_{\mathrm{sys}}}
+\end{split}
+\end{equation*}
+
+where $s_{(m)}$ and $b_{(m)}$ are the susceptibility and binding importance of the $m$-th bond protected. The optimum therefore satisfies
+
+\begin{equation*}
+\frac{P\,s_{(m^{*})}}{P\,S(m^{*})+k_{\mathrm{sys}}} \;=\; \frac{\pi\,b_{(m^{*})}}{\ln\!\big(C_0/K_d(m^{*})\big)}
+\end{equation*}
+
+In words: protect one more bond if and only if the fractional reduction in clearance rate exceeds the fractional loss of the occupancy margin $\ln(C_0/K_d)$. The condition held at the numerically located optimum in 100\% of the 4,000 scaffolds, in both directions (the last protected bond satisfied it, the next did not).
+
+Three consequences follow analytically. The experiments below quantify them; they do not discover them, and separating the two is the point of stating them here.
+
+\begin{enumerate}
+\item \textbf{Existence and uniqueness.} Because bonds are protected in order of decreasing susceptibility, $s_{(m)}$ falls with $m$ while $b_{(m)}$ is independent of that order and $\ln(C_0/K_d(m))$ falls, so the left side of the condition decreases in $m$ and the right side increases. An interior optimum exists and is unique whenever the inequality reverses between $m = 0$ and $m = L$. This is why a shallow affinity cost (small $\pi$) drives the optimum to full armour, and why heavy cleavage--binding overlap, which makes $b$ large exactly where $s$ is large, drives it to zero.
+\item \textbf{The ceiling.} At the optimum $\tau^{*} = \ln(C_0/K_d(m^{*})) / (P \cdot S(m^{*}) + k_{\mathrm{sys}})$. Raising burden from $P_y$ to $P_o$ cannot cost more than a fraction $1 - P_y/P_o$ of achievable engagement, and approaches that bound as proteolysis comes to dominate systemic clearance. For $P_y = 1$ and $P_o = 3.75$ the bound is 73\%, which is the upper end of the range found in E5; the 60\% at the reference ceiling is that bound scaled by the protease share of total clearance at the optimum (0.74). The age ceiling is thus structural in a strict sense, with a derived upper bound, rather than structural in the weaker sense of surviving the variations we happened to test.
+\item \textbf{Age-sensitivity of the optimum.} Differentiating the left side of the condition with respect to $P$ gives $s_{(m)} \cdot k_{\mathrm{sys}} / k^2$, which vanishes as $k_{\mathrm{sys}} \rightarrow 0$. The optimal resistance level is therefore exactly age-invariant in the protease-dominated limit, and its age-sensitivity is proportional to the share of clearance that is systemic. This explains why the optimum barely moves at the reference ceiling. It also predicts that lowering systemic clearance makes the optimum \textit{less} age-dependent. E5 confirms this: as the ceiling half-life rises from 3.5\,h to a week, the age shift falls from 2 bonds to 0, while the protease share of clearance at the optimum rises from 0.69 to 0.98 and the ceiling drop rises from 60.4\% to 72.5\%, approaching the 73.3\% bound of consequence 2 from below.
+\end{enumerate}
+
+\subsection{Experiments}
+
+\begin{enumerate}
+\item \textbf{E1, the tradeoff.} Half-life and $K_d$ as functions of the number of protected bonds, against the calibration anchors.
+\item \textbf{E2, the optimum.} Effective exposure versus modification number at a young and a middle-aged protease burden, locating the interior optimum and the two failure modes.
+\item \textbf{E3, age.} Peak achievable exposure, the optimal resistance level, the fraction of scaffolds reaching a therapeutic threshold (occupancy above 0.5 for at least 1 hour per dose), and the exposure lost by using the young-optimal design in older tissue.
+\item \textbf{E4, tissues.} Exposure in three tissues of differing protease burden under a single systemic design, at age 30 and 85.
+\item \textbf{E5, boundary conditions.} The affinity-cost slope, the overlap between cleavage sites and binding residues, the systemic ceiling, and the therapeutic threshold were each varied to separate structural results from chosen ones.
+\item \textbf{E6, half-life lever.} Peak achievable exposure and the viable fraction as the carrier factor $H$ (hence the ceiling half-life) rises, at ages 60 and 85, with a potency-sparing and then a bulky carrier.
+\item \textbf{E7, cyclization.} The distribution of the cyclization affinity change, whether a cyclic scaffold (optionally armoured) beats the best linear design, and how that depends on the exopeptidase share and the preorganisation quality, at age 60.
+\item \textbf{E8, strategy across age.} Peak exposure at ages 30, 60 and 85 for the best linear design, the best cyclic design, and a cyclic design with a clearance-reducing carrier.
+\end{enumerate}
+
+\section{Results}
+
+Effective exposure was an inverted-U in resistance, with a clear optimum, but the age-related rise in protease burden lowered the ceiling of achievable exposure by about 60\% regardless of design, and re-tuning the peptide for an older proteome recovered almost none of it. The organising result is that effective exposure is non-monotone in how heavily the peptide is armoured, with an interior optimum between being degraded before acting and being too modified to bind (Figure~\ref{fig:p3f1}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig/fig1_optimum.png}
+\caption{Experiment E2, median over 4,000 scaffolds; young burden 1$\times$ and mid-age 2.5$\times$. Engagement peaks at an intermediate amount of armour.}
+\label{fig:p3f1}
+\end{figure*}
+
+\subsection{Armouring trades half-life for affinity (E1)}
+
+Protecting bonds in order of cleavage rate raised the median half-life from 3.9 minutes (unmodified) toward the 3.5-hour systemic ceiling, with diminishing returns as only slow-cleaving bonds remained. Over the same range, median $K_d$ rose from 6\,nM to 600\,nM, a 100-fold loss of affinity. Peak occupancy right after a dose fell from 0.99 to 0.50 as this happened (Figure~\ref{fig:p3f2}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig/fig2_tradeoff.png}
+\caption{Experiment E1, median over 4,000 scaffolds at reference (young) protease burden. Armouring trades half-life for affinity.}
+\label{fig:p3f2}
+\end{figure*}
+
+The half-life curve is steep at first (the first few modifications remove the fastest proteolysis) then flattens as systemic clearance takes over; the affinity curve falls throughout. Neither endpoint is where a drug wants to be: the unmodified peptide binds tightly but is gone in minutes, and the fully armoured peptide lasts hours but barely binds.
+
+\subsection{Effective exposure has an interior optimum (E2)}
+
+Sustained target engagement was a non-monotone function of modification number, as the first-order condition of Section 2.6 requires (H1). In young-tissue protease burden it rose from 0.46 hours per dose unmodified to a peak of 1.36 hours at 15 of 20 bonds protected, then collapsed to zero by 20 bonds as affinity fell below the dose. The two arms are the two failure modes: on the left, the peptide is degraded before it can act; on the right, it survives but can no longer cross the occupancy threshold.
+
+\subsection{Age lowers the ceiling but barely moves the optimum (E3)}
+
+As protease burden rose with age, peak achievable exposure fell from 1.74 hours per dose at 30 to 0.69 at 85, a 60\% loss (H2), and the fraction of scaffolds reaching the therapeutic threshold fell from 92\% to 26\%. The optimal resistance level moved only from 16 to 18 of 20 bonds (H3), as Figure~\ref{fig:p3f3} shows. Because the optimum is broad and nearly age-invariant, using the design optimised for a 30-year-old in an 85-year-old's tissue cost essentially none of the (already reduced) achievable exposure: the age-blind penalty was under 1\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig/fig3_age.png}
+\caption{Experiment E3, protease burden $P = 1 + 0.05(\mathrm{age} - 30)$; median over 4,000 scaffolds. Ageing lowers the ceiling, not the optimum.}
+\label{fig:p3f3}
+\end{figure*}
+
+The practical reading is that re-tuning backbone resistance for an older proteome is almost worthless, not because armour does not help, but because at the optimum the peptide is already near the systemic-clearance ceiling, where more protection buys little half-life and only costs affinity. What ageing takes away, a better-armoured peptide cannot give back; the lost exposure has to be recovered by dose or by delivery.
+
+\subsection{One design cannot serve tissues of different protease burden (E4)}
+
+Under a single systemic design, the three tissues received very different exposure (Figure~\ref{fig:p3f4}). At 30, the low-protease (immune-privileged) tissue got 2.06 hours per dose, the muscle-like tissue 1.35, and the senescent/inflamed tissue 1.12, a 1.8-fold spread. At 85, the same design gave 0.79, 0.49 and 0.40, a 2.0-fold spread. The senescent tissue, the one most likely to need an anti-aging peptide, was always the worst served, in absolute terms falling from 1.12 to 0.40 hours per dose. The relative disparity, however, barely moved: because tissue burden enters as a constant multiplier on the age-related burden, the ratio between tissues is close to age-invariant (1.83-fold to 1.97-fold across 20 scaffold ensembles). H4 therefore holds in its first half and fails in its second: one design serves these tissues unequally, but ageing does not widen that inequality.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig/fig4_tissues.png}
+\caption{Experiment E4, one systemic design across three tissues of differing protease burden, at ages 30 and 85. The senescent tissue is worst served at every age, but the relative gap between tissues does not widen with age.}
+\label{fig:p3f4}
+\end{figure*}
+
+\subsection{What the findings depend on (E5)}
+
+The collapse of peak exposure with age was structural in the strict sense. Section 2.6 bounds it above by $1 - P_{\mathrm{young}}/P_{\mathrm{old}} = 73\%$, and the 53\% to 73\% observed across every variation tested is that bound scaled by the protease share of total clearance at the optimum. The other findings had clear boundary conditions (Table~\ref{tab:bounds}).
+
+\begin{table}[htb]
+\centering
+\caption{What the findings depend on}
+\label{tab:bounds}
+\small
+\begin{tabular}{@{}p{0.26\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Varied & Effect on the picture \\
+\midrule
+Affinity cost of modification & An interior optimum appeared only when the cost was steep ($\geq$50-fold at full modification). When modification was nearly free of affinity cost, the best design was to armour every bond. \\
+Cleavage--binding overlap & When the fastest-cleaving bonds were also the key binding residues (high overlap), the optimum fell to zero modifications: any stabilisation destroyed binding, and the peptide could not be rescued by armour at all. \\
+Systemic ceiling & A slower systemic clearance (longer ceiling half-life) made proteolysis the dominant route, and the age shift in the optimum \textit{shrank} to zero as it did so (2, 1, 0, 0 and 0 bonds at ceiling half-lives of 3.5\,h, 6.9\,h, 17\,h, 35\,h and 7\,d). The ceiling drop rose over the same range from 60.4\% to 72.5\%, approaching the bound derived in Section 2.6. \\
+Therapeutic threshold & The optimum and the age shift were insensitive to where the occupancy threshold was set. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two levers that decide whether protease-resistance engineering is even viable, the affinity cost of the chemistry and whether cleavage sites overlap the binding interface, are properties of the specific peptide, not of ageing.
+
+\subsection{Adjusting half-life lifts the ceiling, up to a protease wall (E6)}
+
+The lever ageing leaves open is the systemic ceiling. Holding each peptide at its own optimal armour and lowering clearance with a potency-sparing carrier raised peak engagement from 0.94 to 1.44 hours per dose at age 60 and from 0.69 to 0.96 at age 85 as the ceiling half-life rose from 3.5 hours toward a week, with the viable fraction at 85 climbing from 26\% to 48\% (Figure~\ref{fig:p3f5}). The gain saturated (H5): once systemic loss falls below the residual protease degradation at the optimum, further half-life extension does almost nothing, and even a week-long ceiling half-life left aged engagement (0.96) below the young linear optimum (1.74). A strong steric affinity penalty from a bulky carrier erased most of the gain (0.69 to 0.33 at a tenfold extension), so the benefit depends on the conjugate being potency-sparing. Lowering clearance therefore helps where backbone armour is spent, but runs into the same protease-limited wall.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig/fig5_carrier.png}
+\caption{Peak achievable exposure versus the ceiling half-life set by a potency-sparing clearance-reducing carrier, at ages 60 and 85 (E6; median over 4,000 scaffolds, re-optimised over armour). The gain saturates at a protease-limited wall below the young optimum.}
+\label{fig:p3f5}
+\end{figure*}
+
+\subsection{Cyclization moves both levers, at a conformational gamble (E7)}
+
+Head-to-tail cyclization was the only intervention that could improve stability and affinity at once (H6). Removing exopeptidase cleavage (a mean 45\% of native degradation) at no affinity cost raised engagement of the unmodified peptide from 0.19 to 0.33 hours per dose, beating the linear unmodified peptide in 92\% of scaffolds. With internal bonds still armoured to the optimum, the best cyclic design reached 1.64 hours against 0.94 for the best linear one at age 60, beat the best linear design in 65\% of scaffolds, and needed slightly less armour (16 versus 17 bonds). The catch is conformational: cyclization multiplied affinity by a factor spread from roughly 0.1 to 10, strengthening binding in 49\% of scaffolds and weakening it in the rest (Figure~\ref{fig:p3f6}). Its advantage grew where the ends carried more of the degradation and where the ring was better preorganised: at a 60\% exopeptidase share with good preorganisation, cyclization beat the best linear design in 88\% of scaffolds, against 44\% at a 20\% share with poor preorganisation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig/fig6_cyclization.png}
+\caption{Head-to-tail cyclization (E7, age 60; 4,000 scaffolds). (a) Distribution of the affinity change on cyclization. (b) Fraction of scaffolds where a cyclic design beats the best linear one, versus the exopeptidase share of native degradation, for three levels of ring preorganisation.}
+\label{fig:p3f6}
+\end{figure*}
+
+\subsection{The two levers together restore youthful exposure (E8)}
+
+Because cyclization cuts the protease term directly and a carrier cuts the systemic term, the two attack the wall from both sides. At age 85 the best linear design reached 0.69 hours per dose; cyclizing raised this to 1.37, already near the young linear optimum, and adding a clearance-reducing carrier reached 3.57, more than double the youthful linear value. Across ages the cyclic-plus-carrier design gave 7.7, 4.6 and 3.6 hours per dose at 30, 60 and 85, turning the 60\% age-related loss of the linear design into a surplus (Figure~\ref{fig:p3f7}). The aged-tissue ceiling that backbone armour alone could not lift is lifted once both the protease and the clearance terms are addressed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig/fig7_strategy.png}
+\caption{Peak achievable exposure by age for the best linear design, the best cyclic design, and a cyclic design with a clearance-reducing carrier (E8; median over 4,000 scaffolds). Combining cyclization and reduced clearance restores and exceeds youthful exposure.}
+\label{fig:p3f7}
+\end{figure*}
+
+\section{Discussion}
+
+The usual goal of peptide engineering, make it as protease-resistant as possible while keeping it active, is the wrong target in an ageing context. In this model the quantity that matters, sustained target engagement, peaks at an intermediate amount of armour, and the aged protease environment lowers how much engagement is achievable at all, by an amount that re-engineering the peptide cannot recover.
+
+\subsection{A ceiling set by the tissue, not the molecule}
+
+The central result is that ageing acts on the ceiling, not the optimum, and Section 2.6 shows why: protease burden enters the optimality condition only through the share of clearance that is proteolytic, so it scales the engagement achievable without much moving the design that achieves it. Peak achievable exposure fell about 60\% from young to old tissue, but the best resistance level barely moved, because at the optimum the peptide already sits near the systemic-clearance floor, where extra armour adds little half-life and only subtracts affinity. This reframes the design problem: the lever that protease-resistance engineering offers is largely spent once the peptide is moderately armoured, and the exposure lost to an aged proteome has to be bought back another way, by raising the dose, by dosing more often, or by delivering the peptide so that it is released where protease burden is lower or is activated only where its target is. It argues against the intuition that an older patient simply needs a more protease-resistant peptide.
+
+\subsection{The senescent tissue is the worst served}
+
+The tissue most likely to be the target of an anti-aging peptide, the one loaded with senescent cells and their proteases, is exactly the one a single systemic design serves worst, at every age. The disparity between tissues is roughly constant (1.8-fold at 30, 2.0-fold at 85) because it is a property of tissue identity rather than of ageing; what ageing does is lower every tissue's exposure together. This favours strategies that turn the high local protease burden from a liability into an address: protease-activated prodrug peptides that are unmasked by senescence-associated proteases, or local delivery, rather than a globally armoured peptide that is over-stabilised in low-protease tissue and still under-exposed in the senescent one.
+
+\subsection{When armour is viable at all}
+
+Two molecule-specific properties decide whether resistance engineering helps. If the affinity cost of modification is low, armour everything; the tradeoff this paper is about does not bite. If the fastest-cleaving bonds are also the binding residues, the best design is no modification at all, and the peptide must be protected some other way, by formulation or carrier, not by backbone chemistry. Mapping these two properties for a candidate peptide should come before any resistance campaign.
+
+\subsection{Levers that move the aged ceiling}
+
+Three levers act on different terms of the same exposure. Backbone armour trades the protease term for affinity and is spent near the optimum. Lowering clearance with a potency-sparing carrier lowers the systemic term and lifts the ceiling, but saturates once protease degradation dominates, and a bulky carrier that costs affinity throws the gain away. Cyclization is the most useful in aged, protease-rich tissue because it cuts the protease term at its source --- the exopeptidase route --- for little affinity cost, and can preorganise the bound conformation; its risk is that rigidifying the wrong conformation destroys binding, so it should be screened, not assumed. Combining cyclization with a potency-sparing clearance-reducing carrier addressed both terms and restored youthful engagement in the model, which points to a design order: cyclize first and screen the conformational outcome, add internal-bond armour to the interior optimum, then extend half-life with a potency-sparing carrier, reserving dose and protease-selective delivery for the residual tissue disparity.
+
+\subsection{Testable predictions}
+
+Each prediction names the result that would count against it.
+
+\begin{enumerate}
+\item \textbf{Interior optimum.} A dilution series of analogues from unmodified to fully backbone-modified should show target engagement peaking at an intermediate analogue, not at the most stable one. It fails if the most stable analogue always wins.
+\item \textbf{Age ceiling.} Matched peptides tested in young versus aged tissue (or low versus high senescent-cell burden) should show lower peak engagement in the aged tissue even at each one's own optimal modification level. It fails if re-optimised analogues reach equal engagement.
+\item \textbf{Tissue disparity.} One systemic analogue should give the lowest target engagement in the highest-protease tissue, with the gap widening in aged animals. It fails if engagement is even across tissues.
+\item \textbf{Overlap rule.} Peptides whose principal cleavage sites coincide with their pharmacophore should gain little or lose activity from backbone armouring. It fails if such peptides tolerate modification as well as others.
+\item \textbf{Half-life saturation.} Extending a peptide's half-life by reduced clearance should raise target engagement with diminishing returns, plateauing in high-protease tissue below the level reached in low-protease tissue. It fails if engagement keeps rising with half-life regardless of protease burden.
+\item \textbf{Cyclization gamble.} Across a panel of peptides, head-to-tail cyclization should improve target engagement in those whose degradation is exopeptidase-dominated and whose active conformation the ring preorganises, and reduce it in others. It fails if cyclization helps or hurts uniformly.
+\end{enumerate}
+
+\subsection{Limitations}
+
+This is a model, so it shows what follows from its assumptions and calibration, not what happens in patients. Degradation is first-order and whole-molecule (any cleavage inactivates), ignoring active fragments and saturable proteases. Pharmacokinetics is one compartment per tissue with a single bolus; absorption, plasma protein binding, and repeated dosing are folded into the systemic term. Binding importance and cleavage susceptibility are drawn independently in the main analysis (their overlap is examined only in E5). The affinity cost is treated as additive in $\log K_d$, and the key elasticities and the age-to-protease-burden mapping were chosen from order-of-magnitude anchors rather than fitted to one peptide. The protease burden is a scalar; real proteases differ in specificity, so a modification that defeats one may not defeat another. This bears directly on the cyclization result: the SASP proteases that drive the model's age effect are predominantly endopeptidases, whereas cyclization removes exopeptidase cleavage. If the exopeptidase share of degradation falls with age, cyclization's advantage would be smallest in the senescent, high-protease tissue it is intended to reach, and the model holds that share fixed. Section 3.5 separates the structural result (the age ceiling) from the parameter-dependent ones.
+
+\section{Conclusion}
+
+Protease-resistance engineering of anti-aging peptides buys sustained target engagement up to an interior optimum and then destroys it, because the backbone changes that defeat proteases also weaken binding. The age-related rise in tissue protease burden lowers the ceiling of achievable engagement by about 60\% from young to old, and because the optimum is broad and nearly age-invariant, re-armouring the peptide for an older proteome recovers almost none of that loss. The tissue most in need, the senescent, high-protease one, is the worst served by any single systemic design, and the gap widens with age. The levers that actually move the aged ceiling are those that cut the protease term itself, head-to-tail cyclization above all, and that lower clearance with a potency-sparing carrier; together these restored and exceeded youthful engagement in the model, whereas further backbone armour did not. Backbone armour should be taken only to its interior optimum, cyclization screened for its conformational effect, and dose and protease-selective delivery reserved for the residual disparity between tissues.
+
+
+\section*{Author contributions}
+Joshua Manoj Mathews designed the study, specified the model, directed the
+analysis, interpreted the results and wrote the manuscript.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+\section*{Funding}
+This work received no external funding.
+
+\section*{Data and code availability}
+This is an entirely computational study and uses no external datasets. All code
+is openly available at \url{https://github.com/USERNAME/peptide-exposure-ageing}
+and archived at Zenodo (DOI to be assigned on release). The archive contains the
+model, the experiment scripts for E1--E8, pinned software versions, the random
+seeds, the machine-readable results file behind every number reported here, and
+the scripts that regenerate all seven figures. It also contains a validation
+table listing every number in this manuscript next to its regenerated value.
+
+\section*{Use of AI assistance}
+Claude (Anthropic) assisted with the model code, the simulations, the figures,
+the closed-form derivation in Section 2.6, and manuscript drafting and revision.
+An independent reimplementation generated by the same system was used to check
+the first-order condition of Section 2.6 and to verify that the reported numbers
+regenerate from the released code. The author is responsible for the analysis,
+interpretation, and manuscript.
+
+\section*{Reproducibility note}
+Every headline quantity was recomputed over 20 independent scaffold ensembles;
+intervals in the text are the 2.5--97.5 percentile range of the per-seed median.
+Two values in an earlier version of this work did not survive that check and
+have been corrected here: the age-85 tissue exposures of E4, and the direction
+of the age shift in the optimum under a longer systemic ceiling in E5. Both
+corrections are documented in the released archive.
+
+\section*{References}
+\small
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.25ex]
+\item Bhak, J. (2025). \textit{Proteomics} [Lecture slides]. Ulsan National Institute of Science and Technology.
+\item Bhak, J. (2026). \textit{Simulating aging: five computational models, from a straight line to cybernetic attractor decay} [Lecture slides]. Ulsan National Institute of Science and Technology.
+\item Bockus, A. T., McEwen, C. M., \& Lokey, R. S. (2013). Form and function in cyclic peptide natural products. \textit{Current Topics in Medicinal Chemistry}, \textit{13}(7), 821--836.
+\item Di, L. (2015). Strategic approaches to optimizing peptide ADME properties. \textit{The AAPS Journal}, \textit{17}(1), 134--143.
+\item He, M., Cheng, K. F., Vu, A., Torres, M. D. T., Zanos, S., Mughrabi, I. T., de la Fuente-Nunez, C., \& Al-Abed, Y. (2025). Atom-level backbone engineering preserves peptide function while enhancing stability. \textit{bioRxiv}. \href{https://doi.org/10.1101/2025.10.06.678421}{https://doi.org/10.1101/2025.10.06.678421}
+\item Knudsen, L. B., \& Lau, J. (2019). The discovery and development of liraglutide and semaglutide. \textit{Frontiers in Endocrinology}, \textit{10}, 155.
+\item Lau, J. L., \& Dunn, M. K. (2018). Therapeutic peptides: historical perspectives, current development trends, and future directions. \textit{Bioorganic \& Medicinal Chemistry}, \textit{26}(10), 2700--2707.
+\item \"Ozcan, S., Alessio, N., Acar, M. B., Mert, E., Omerli, F., Peluso, G., \& Galderisi, U. (2016). Unbiased analysis of senescence associated secretory phenotype (SASP) to identify common components following different genotoxic stresses. \textit{Aging}, \textit{8}(7), 1316--1327.
+\item Tan, H., Su, W., Zhang, W., Wang, P., Sattler, M., \& Zou, P. (2018). Recent advances in half-life extension strategies for therapeutic peptides and proteins. \textit{Current Pharmaceutical Design}, \textit{24}(41), 4932--4946.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the preprint below."
+title: "Protease resistance, effective exposure, and the aged proteome"
+authors:
+  - family-names: Mathews
+    given-names: Joshua Manoj
+    affiliation: "Ulsan National Institute of Science and Technology (UNIST)"
+license: MIT
+repository-code: "https://github.com/USERNAME/peptide-exposure-ageing"
+preferred-citation:
+  type: article
+  title: "An interior optimum that ageing cannot move: cyclization and clearance, not backbone armour, govern anti-aging peptide exposure in aged tissue"
+  authors:
+    - family-names: Mathews
+      given-names: Joshua Manoj
+  year: 2026
+  journal: bioRxiv

@@ -1,0 +1,11 @@
+{
+  "title": "Protease resistance, effective exposure, and the aged proteome: model code",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Mathews, Joshua Manoj",
+     "affiliation": "Ulsan National Institute of Science and Technology (UNIST)"}
+  ],
+  "description": "Analytic model of protease-resistance engineering in peptides, computing sustained target engagement across protease burdens that rise with age and differ between tissues. Reproduces every figure in the accompanying preprint.",
+  "keywords": ["therapeutic peptides", "protease resistance", "ageing", "SASP", "cyclization", "pharmacokinetics"]
+}

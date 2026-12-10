@@ -34,6 +34,8 @@ Tested on Python 3.11 with the pinned versions in `requirements.txt`.
 | `make_figures.py` | Regenerates the manuscript figures from that JSON |
 | `results/results.json` | Published-seed values plus across-seed summaries |
 | `results/validation.md` | Every manuscript number against its regenerated value |
+| `results/heldout_validation.md` | External validation attempt: what the model failed and what survives |
+| `validation/` | The two scripts behind that document |
 
 ## Reproducibility
 
@@ -72,6 +74,17 @@ native half-life by 0.3 min and changes no conclusion.
 
 Rows marked "Assumed" are not estimated from data. The manuscript's sensitivity
 analysis (E5) varies the ones the conclusions depend on.
+
+The tissue multipliers were recovered by matching the published age-30
+exposures rather than chosen a priori: they are fitted quantities listed as
+assumptions, and the age-invariance of the tissue ratio follows from their being
+constant.
+
+`s_sigma` is the most consequential assumed row. `results/heldout_validation.md`
+shows that the published value under-predicts the half-life gain from a single
+well-placed substitution by about an order of magnitude, that the interior
+optimum and its age-invariance survive correcting it, and that the reported 60%
+ceiling drop and sub-1% age-blind penalty do not.
 
 ## Licence
 

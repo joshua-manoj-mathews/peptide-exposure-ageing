@@ -295,6 +295,29 @@ have been corrected here: the age-85 tissue exposures of E4, and the direction
 of the age shift in the optimum under a longer systemic ceiling in E5. Both
 corrections are documented in the released archive.
 
+The three tissue multipliers (0.5, 1.0 and 1.3) were not chosen a priori. They
+were recovered by matching the published age-30 exposures, and are therefore
+fitted quantities presented as assumptions; the age-invariance of the tissue
+ratio reported in Section~3.4 follows from their being constant, which is an
+assumption of the model rather than a result.
+
+An external validation was attempted and the model failed it. The calibration
+anchors map one-to-one onto the four free parameters, so the model is exactly
+identified and no anchor can be predicted from the others: internal
+leave-one-out validation is impossible. The one quantity the calibration never
+constrains is the half-life gained by protecting the first few bonds, which is
+set by the assumed log-normal spread of cleavage susceptibility. At the
+published spread the single most-cleavable bond carries 18\% of degradative flux
+and one substitution buys a 1.21-fold half-life gain. The backbone-modification
+literature reports larger gains for a well-chosen single site, which requires
+roughly 80\% of flux on one bond. Recomputing the study across that range leaves
+the central claim intact --- the optimum stays interior at every spread tested
+and never moves by more than 3 of 20 bonds between ages 30 and 85 --- but the
+60\% ceiling drop falls to about 10\%, and the age-blind penalty reported as
+under 1\% reaches 9\%. The ceiling drop should therefore be read as a quantity
+conditional on an uncalibrated parameter, not as a prediction. Full results are
+in \texttt{results/heldout\_validation.md} in the archive.
+
 \section*{References}
 \small
 \begin{enumerate}[leftmargin=1.4em,itemsep=0.25ex]

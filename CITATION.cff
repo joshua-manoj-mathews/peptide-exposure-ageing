@@ -9,7 +9,7 @@ license: MIT
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24964468
-    description: "Concept DOI - always resolves to the latest release"
+    description: "Concept DOI — always resolves to the latest release"
   - type: doi
     value: 10.5281/zenodo.24964469
     description: "DOI for release v1.0.0"

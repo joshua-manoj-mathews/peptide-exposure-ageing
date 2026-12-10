@@ -64,9 +64,9 @@ def fig1(kd, Kd):
     mo = int(med1.argmax())
     a.scatter([mo], [med1[mo]], s=90, facecolors="none", edgecolors=C1, lw=1.6, zorder=5)
     a.annotate(f"optimum: {mo} bonds", (mo, med1[mo]), textcoords="offset points",
-               xytext=(-10, -16), ha="right", color=INK, fontsize=8)
-    a.text(1.2, 0.10, "degraded\nbefore acting", color=INK2, fontsize=7.6)
-    a.text(18.8, 0.10, "survives but\ncannot bind", color=INK2, fontsize=7.6, ha="right")
+               xytext=(9, 13), ha="left", color=INK, fontsize=8)
+    a.text(0.25, 0.045, "degraded before acting", color=INK2, fontsize=7.4)
+    a.text(19.6, 0.045, "survives but cannot bind", color=INK2, fontsize=7.4, ha="right")
     _ax(a, "Target engagement peaks at an intermediate amount of armour",
         "Bonds protected (of 20)", "Hours per dose above 0.5 occupancy")
     a.legend(loc="upper left", ncol=2, fontsize=8)

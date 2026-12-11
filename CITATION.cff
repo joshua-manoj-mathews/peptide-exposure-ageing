@@ -16,7 +16,7 @@ identifiers:
 repository-code: "https://github.com/joshua-manoj-mathews/peptide-exposure-ageing"
 preferred-citation:
   type: article
-  title: "An interior optimum that ageing cannot move: cyclization and clearance, not backbone armour, govern anti-aging peptide exposure in aged tissue"
+  title: "An interior optimum that ageing cannot move: why backbone armour is the wrong lever in aged tissue"
   authors:
     - family-names: Mathews
       given-names: Joshua Manoj

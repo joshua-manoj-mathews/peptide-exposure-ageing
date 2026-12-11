@@ -3,8 +3,7 @@
 [![DOI](https://zenodo.org/badge/github/1487928464.svg)](https://doi.org/10.5281/zenodo.24964468)
 
 Code and results for the preprint *An interior optimum that ageing cannot move:
-cyclization and clearance, not backbone armour, govern anti-aging peptide
-exposure in aged tissue* (Mathews, 2026).
+why backbone armour is the wrong lever in aged tissue* (Mathews, 2026).
 
 The model represents a therapeutic peptide as a set of scissile bonds that can
 be protected one at a time. Protecting a bond lowers the degradation rate and

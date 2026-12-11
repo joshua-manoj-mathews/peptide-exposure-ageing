@@ -36,13 +36,36 @@ over 20 independent ensembles.
 
 | Manuscript | Reported | Regenerated | Note |
 | --- | --- | --- | --- |
-| E7 best cyclic at 60 | 1.64 h | 1.69 h | Depends on the cyclization draw |
-| E7 high exo / good preorganisation | 88% | 87% | Same |
-| E8 cyclic + carrier, ages 30/60/85 | 7.7 / 4.6 / 3.6 | 8.0 / 4.9 / 4.0 | Same; 3–11% high |
 | E6 bulky carrier at 85 | 0.33 | 0.32 | Matches at steric strength 1.0, not 0.4 |
-| E7 low exo / poor preorganisation | 44% | 35% | Sensitive to the f_exo draw |
 
-## Does not reproduce — manuscript correction required
+## Corrected because the released code disagreed
+
+**3. The cyclization draw was not deterministic across code paths.**
+
+`cyclize` consumed whichever random stream its caller held, so the figures, the
+results file and the manuscript text disagreed by 5 to 20% on every E7 and E8
+value. Fixed by giving the draw a dedicated stream (`cyc_rng(seed)`), used by
+both `experiments.py` and `make_figures.py`. The manuscript text was then
+updated to the values the released code produces:
+
+| Quantity | Was | Now |
+| --- | --- | --- |
+| Unmodified cyclic engagement, age 60 | 0.33 h | 0.34 h |
+| Cyclic beats linear, unmodified | 92% | 94% |
+| Best cyclic, age 60 | 1.64 h | 1.76 h |
+| Cyclic beats best linear | 65% | 67% |
+| Armour at the cyclic optimum | 16 vs 17 bonds | 17 in both |
+| Affinity strengthened | 49% | 52% |
+| 60% exo / good preorganisation | 88% | 87% |
+| 20% exo / poor preorganisation | 44% | 35% |
+| Cyclic, age 85 | 1.37 h | 1.41 h |
+| Cyclic + carrier, age 85 | 3.57 h | 4.58 h |
+| Cyclic + carrier, ages 30/60/85 | 7.7 / 4.6 / 3.6 | 8.4 / 5.4 / 4.6 |
+
+Every E7 and E8 number in the manuscript now reproduces exactly from
+`run_all.py`, and Figure 6 and Figure 7 are generated from the same draw.
+
+## Did not reproduce — manuscript corrected
 
 **1. E4 at age 85, and the widening-disparity claim (H4).**
 

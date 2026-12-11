@@ -16,7 +16,7 @@ from peptide_exposure.model import (
     make_scaffolds, design_curves, exposure, peak_tau, half_life_min,
     P_age, carrier_aff_penalty, cyclize, TISSUES, KD0, DOSE_RATIO, K_SYS,
 )
-from peptide_exposure.experiments import N_SCAFFOLDS, L, PUBLISHED_SEED, TAU_MIN
+from peptide_exposure.experiments import N_SCAFFOLDS, L, PUBLISHED_SEED, TAU_MIN, cyc_rng
 
 C1, C2, C3 = "#1a1a1a", "#7a7a7a", "#b8b8b8"   # greyscale: print-safe, identity also by dash/marker/hatch
 INK, INK2 = "#000000", "#595959"
@@ -189,9 +189,9 @@ def fig5(kd, Kd):
     fig.savefig(f"{OUT}/fig5_carrier.png"); plt.close(fig)
 
 
-def fig6(rng, kd, Kd):
+def fig6(kd, Kd):
     P60 = P_age(60)
-    kc, Kc, fe, g = cyclize(kd, Kd, rng, f_exo=0.45, q=0.5)
+    kc, Kc, fe, g = cyclize(kd, Kd, cyc_rng(PUBLISHED_SEED), f_exo=0.45, q=0.5)
     pl = exposure(kd, Kd, P60)[1].max(1)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.8))
     lg = np.log2(np.exp(g))
@@ -232,9 +232,9 @@ def fig6(rng, kd, Kd):
     fig.savefig(f"{OUT}/fig6_cyclization.png"); plt.close(fig)
 
 
-def fig7(rng, kd, Kd):
+def fig7(kd, Kd):
     ages = [30, 60, 85]
-    kc, Kc, _, _ = cyclize(kd, Kd, rng, f_exo=0.45, q=0.5)
+    kc, Kc, _, _ = cyclize(kd, Kd, cyc_rng(PUBLISHED_SEED), f_exo=0.45, q=0.5)
     series = {"Linear, optimal armour": [], "Cyclic, optimal armour": [],
               "Cyclic + carrier (H = 10)": []}
     for age in ages:
@@ -270,10 +270,8 @@ if __name__ == "__main__":
     fig1(kd, Kd); fig2(kd, Kd); fig3(kd, Kd)
     vals, s30, s85 = fig4(kd, Kd)
     fig5(kd, Kd)
-    r6 = np.random.default_rng(PUBLISHED_SEED)
-    fig6(r6, kd, Kd)
-    r7 = np.random.default_rng(PUBLISHED_SEED)
-    fig7(r7, kd, Kd)
+    fig6(kd, Kd)
+    fig7(kd, Kd)
     print("figures written to", OUT)
     print("E4 regenerated:", {a: [round(v, 2) for v in vs] for a, vs in vals.items()},
           "spread %.2f -> %.2f" % (s30, s85))

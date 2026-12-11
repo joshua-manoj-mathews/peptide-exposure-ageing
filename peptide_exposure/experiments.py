@@ -175,10 +175,16 @@ def e6_carrier(seed, ages=(60, 85), Hs=(1, 2, 3, 5, 10, 20, 50)):
     return out
 
 
+def cyc_rng(seed):
+    """Dedicated stream for the cyclization draw, so every code path that
+    cyclizes an ensemble built from `seed` gets the identical draw."""
+    return np.random.default_rng(seed * 7919 + 1)
+
+
 def e7_cyclization(seed, age=60):
-    rng, _, kd, Kd = _ens(seed)
+    _, _, kd, Kd = _ens(seed)
     P = P_age(age)
-    kc, Kc, fe, g = cyclize(kd, Kd, rng, f_exo=0.45, q=0.5)
+    kc, Kc, fe, g = cyclize(kd, Kd, cyc_rng(seed), f_exo=0.45, q=0.5)
     _, Tl = exposure(kd, Kd, P)
     _, Tc = exposure(kc, Kc, P)
     pl, pc = Tl.max(1), Tc.max(1)
@@ -203,8 +209,8 @@ def e7_cyclization(seed, age=60):
 
 
 def e8_strategy(seed, ages=(30, 60, 85), H=10):
-    rng, _, kd, Kd = _ens(seed)
-    kc, Kc, _, _ = cyclize(kd, Kd, rng, f_exo=0.45, q=0.5)
+    _, _, kd, Kd = _ens(seed)
+    kc, Kc, _, _ = cyclize(kd, Kd, cyc_rng(seed), f_exo=0.45, q=0.5)
     rows = []
     for age in ages:
         P = P_age(age)

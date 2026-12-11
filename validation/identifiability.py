@@ -98,5 +98,5 @@ print(f"    median half-life {np.median(t_lin):.2f} -> {np.median(t_cyc):.2f} mi
 print("    This fold-gain is set by f_exo, which is assumed, not calibrated.")
 
 out = {"note": "see stdout"}
-with open(os.path.join("/home/claude/work", "heldout_summary.json"), "w") as f:
+with open(os.path.join(repo, "heldout_summary.json"), "w") as f:
     json.dump(out, f)
